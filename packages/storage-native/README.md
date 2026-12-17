@@ -1,0 +1,2 @@
+# Native storage
+Exclusive application-level writer for authoritative executions and observations. Proposed src/ adapter and tests/invariants.test.ts. Validate contracts, enforce foreign keys, unique execution identities and atomic transactions. Restrict database file permissions; SQLite alone cannot enforce process authority. Canonical migrations live in migrations/native. No browser imports directly committing authoritative records.
