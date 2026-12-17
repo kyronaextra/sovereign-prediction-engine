@@ -1,0 +1,2 @@
+# Contracts
+Language-neutral versioned schemas. Define fixed-point units, scales, rounding, overflow, serialization and version compatibility against existing rust-core and mathcore/protocol.py before implementation. Proposed files: schemas/v1/{fixed-point,observation,execution,forecast,estimator,dataset,job,result}.schema.json; src/types.ts; src/validation.ts; SPEC.md. Production forecasts require estimator and dataset versions. No formulas or trading policies here.
