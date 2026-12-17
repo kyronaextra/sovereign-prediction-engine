@@ -1,0 +1,2 @@
+# Canonical native migrations
+Planned 0001_initial.sql: schema_migrations, markets, observations, datasets, dataset_versions, estimators, estimator_versions, forecasts, executions, execution_fees, resolutions, calibration_runs, research_artifacts. Define exact columns after contracts. Test rollback, foreign keys, uniqueness and version provenance. Do not place canonical migrations in browser adapter.
