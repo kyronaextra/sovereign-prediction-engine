@@ -1,0 +1,2 @@
+# Application packages
+Dependency graph: server and laboratory -> calculations -> rust-core; server -> storage-native -> Native SQLite; laboratory -> storage-wasm -> SQLite WASM; server -> research-client -> research/. Runner returns language-neutral job/result contracts. Implementation order: contracts, native migrations and invariants, Rust adapter, cross-language fixtures, server integration, browser. All directories are documentation scaffolds, not working implementations.
