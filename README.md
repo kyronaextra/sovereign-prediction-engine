@@ -71,3 +71,50 @@ First establish the observation contract with the local model's adapter. Store e
 ## Limitations
 
 Binary events only; three fixed states; first-order homogeneous transition model; conditional-independence heuristic between evidence groups; linear logistic fusion; no explicit cross-event covariance or distribution shift correction. There is no backing venue dataset or live LLM adapter in this prototype. Python floating-point replay is tested on the same runtime, not guaranteed bit-identical across every platform. The Rust EV arithmetic is exact for the integer inputs. Empirical calibration requires independently collected and correctly matured real observations.
+
+## Polyglot math automation (v1)
+
+The batch automation is one pipeline rather than three competing engines:
+
+- **Python**: chronological training and calibration, validated numeric frames, estimator identity, immutable input/forecast hashes, reproducibility report, and portable numerical reference.
+- **Rust**: persistent, dependency-free numerical worker for Bayesian log odds, 3-state temporal propagation, calibrated feature fusion, Shannon entropy, bounded-input interval propagation, seeded Dirichlet/Beta scenario simulation, Q32.32 probability and checked integer expected value.
+- **Go**: bounded ordered chunks, configurable concurrent long-lived worker processes, cancellation/deadline, structured failure propagation. It does not independently estimate probabilities or place orders.
+
+The native worker uses one config frame per process, followed by numeric job frames; no per-forecast process startup, Python/GPU inference call, or raw venue payload crosses the hot-path boundary. The native worker uses f64 for scientific prediction and Q32.32/checked i128 for EV. Fixed-point arithmetic is exact for the quantized input; floating-point/PRNG transcendental calculations may differ slightly across platforms. The worker's SplitMix64 scenario sequence differs from the original `engine.py predict` Python Random sequence, but follows the same distributional model; `mathcore.protocol` is its matching Python reference for parity.
+
+```bash
+# Python-only portable reference automation (no native tools required)
+python3 automation.py demo --n 800 --draws 128 --verify
+
+# Build native release binaries once on WSL/Linux with Cargo and Go installed
+cargo build --release --manifest-path rust-core/Cargo.toml
+(cd runner && go build -o ../math-runner .)
+
+# Complete training + calibrated batch + scenario simulation
+python3 automation.py demo --n 800 --runner ./math-runner \
+  --worker ./rust-core/target/release/math-worker --workers 4 --draws 128 --verify
+
+# Fast deterministic point-only batch (no Monte Carlo)
+python3 automation.py batch --artifact automation-results/artifact.json \
+  --input automation-results/observations.json --out point-forecasts.json \
+  --report point-benchmark.json --runner ./math-runner \
+  --worker ./rust-core/target/release/math-worker --workers 4 --draws 0
+```
+
+For repeat experiments, train a versioned artifact once, then reuse it for observations that occur after its label availability timestamp. The demo automatically writes the artifact, calibration report, holdout observations, forecast records and stage timings; batch output is published by atomic file replacement after the worker pool completes and results validate. Forecast IDs bind numerical outputs, scenario seed, input and calibration artifact; timing is deliberately excluded. An identical observation has the same native-protocol seed regardless of batch worker assignment.
+
+**Benchmark methodology:** compare the same artifact, observations, seed, scenario draw count, hardware and release build; set `--verify` for parity, omit it for throughput timing after validating the build. Run point-only (`--draws 0`) and uncertainty (`--draws 128` or more) separately. Report stage timings, worker count, compute throughput and total wall time instead of promising a speedup. The Python front end currently loads a finite JSON batch into memory; Go limits concurrency and buffered native jobs. Native workers have no external dependencies beyond their runtime executable. This is a research job runner, not a scheduler, model host or venue connector.
+
+`--verify` independently evaluates every native record in the matching Python reference and compares it to the existing engine's calibrated point probability. The CI workflow builds both release binaries and runs both the point and scenario cross-language parity paths. Scenario quantiles remain model-conditioned sensitivity measures, not validated confidence intervals.
+
+On a 6-core/12-thread laptop, start with 2–4 numerical worker processes and benchmark 1, 2, 4 and 6. Additional workers can compete with local LLM inference; the program measures wall-clock stages without asserting a universal optimum.
+
+### Automated benchmark sweep
+
+```bash
+python3 benchmark.py --draws 0,128 --repeats 3
+python3 benchmark.py --runner ./math-runner --worker ./rust-core/target/release/math-worker \
+  --workers 1,2,4,6 --draws 0,128 --repeats 3
+```
+
+The sweep uses one frozen artifact and one observation batch, verifies cross-language parity before timing native runs, records median/min/max stage timings, and confirms identical output hashes across native worker counts. Output is synthetic workload evidence only. The Rust worker also caches all 300 fixed posterior-mean state/horizon cases at process startup, bypassing repeated transition propagation for point forecasts; sampled Markov transitions remain dynamic.

@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 demo-results/
 rust-core/target/
+automation-results/
+point-results/
+reference-results/
+math-runner
+
+benchmark-results.json
