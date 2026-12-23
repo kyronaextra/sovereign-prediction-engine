@@ -123,6 +123,10 @@ python3 benchmark.py --runner ./math-runner \
 
 Everything you need to understand the input contract, mathematical assumptions, training process, uncertainty model and verification protocol is in [the engineering notes](docs/ENGINE.md).
 
+## Score forecasts offline
+
+The [brier CLI](BRIER.md) records binary forecasts before resolution, appends outcomes with evidence references, and reports Brier score and log loss against a fixed 50% baseline. No model calls or dependencies. The scorer measures observed forecasting quality; it does not establish calibration or profitability by itself.
+
 ## What I haven't solved yet
 
 The engine currently forecasts binary events with three temporal states. There is no historical venue dataset or live LLM adapter included, no validated real-world forecasting edge, and not every source of uncertainty is modeled. The next meaningful experiment is to collect observations before their events resolve, evaluate them out of sample, and see whether the confidence deserves its name.
